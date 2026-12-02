@@ -30,4 +30,4 @@ jobs:
           context: .
           file: docker/Dockerfile
           push: ${{ github.event_name == 'push' }}
-          tags: ghcr.io/jap93/aiidalab-alc-ins:latest
+          tags: ghcr.io/stfc/aiidalab-alc-ins:latest
