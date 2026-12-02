@@ -24,11 +24,6 @@ class WorkflowCalculationModel(tl.HasTraits):
     number_points = tl.Int(51).tag(sync=True)
 
     # INS parameters
-    use_ins_spacing = tl.Unicode("Use spacing").tag(sync=True)
-
-    ins_supercell_size_x = tl.Int(2).tag(sync=True)
-    ins_supercell_size_y = tl.Int(2).tag(sync=True)
-    ins_supercell_size_z = tl.Int(2).tag(sync=True)
     ins_spacing = tl.Float(0.05).tag(sync=True)
     ins_temperature = tl.Float(300.0).tag(sync=True)
     ins_dos_qspacing = tl.Float(0.1).tag(sync=True)

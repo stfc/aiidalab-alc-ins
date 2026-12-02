@@ -13,7 +13,6 @@ class ComputationalResourcesModel(tl.HasTraits):
     process_label = tl.Unicode("").tag(sync=True)
     process_description = tl.Unicode("").tag(sync=True)
     submitted = tl.Bool(False).tag(sync=True)
-
     default_guide = """
         <p>
             Configure the computational resources required to run the MLIP

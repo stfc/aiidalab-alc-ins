@@ -30,47 +30,8 @@ class INSOptionsWidget(ipw.VBox):
             """,
             layout={"margin": "auto"},
         )
-        # radio buttons for INS options
-        self.ins_options = INSInputWidget(model=self.model)
-        self.ins_options.render()
 
         style = {"description_width": "initial"}
-        self.x_axis_input = ipw.BoundedIntText(
-            value=self.model.supercell_size_x,
-            min=1,
-            max=10,
-            step=1,
-            description="MP grid in x:",
-            style=style,
-            disabled=False,
-            layout=ipw.Layout(width="80%"),
-        )
-        tl.link((self.x_axis_input, "value"), (self.model, "supercell_size_x"))
-
-        self.y_axis_input = ipw.BoundedIntText(
-            value=self.model.supercell_size_y,
-            min=1,
-            max=10,
-            step=1,
-            description="MP grid in y:",
-            style=style,
-            disabled=False,
-            layout=ipw.Layout(width="80%"),
-        )
-        tl.link((self.y_axis_input, "value"), (self.model, "supercell_size_y"))
-
-        self.z_axis_input = ipw.BoundedIntText(
-            value=self.model.supercell_size_z,
-            min=1,
-            max=10,
-            step=1,
-            description="MP grid in z:",
-            style=style,
-            disabled=False,
-            layout=ipw.Layout(width="80%"),
-        )
-        tl.link((self.z_axis_input, "value"), (self.model, "supercell_size_z"))
-
         self.points_input = ipw.BoundedFloatText(
             value=self.model.ins_spacing,
             min=0.0001,
@@ -172,7 +133,6 @@ class INSOptionsWidget(ipw.VBox):
         )
         self.submit_btn.on_click(self._submit)
 
-        self.model.observe(self._update_inputs, names="use_ins_spacing")
         self._update_inputs()
 
         # tl.link(
@@ -195,7 +155,6 @@ class INSOptionsWidget(ipw.VBox):
         #            <strong>Error:</strong> No MLIP force field file provided.
         #        </div>"""
         #    return
-        self.ins_options._disable()
         self.submit_btn.description = "Submitted INS Options"
         self.submit_btn.disabled = True
         self.calculate_band_structure_chk.disabled = True
@@ -205,45 +164,26 @@ class INSOptionsWidget(ipw.VBox):
         self.dos_qspacing_input.disabled = True
         self.resins_qspacing_input.disabled = True
         self.resins_energy_spacing_input.disabled = True
-        self.x_axis_input.disabled = True
-        self.y_axis_input.disabled = True
-        self.z_axis_input.disabled = True
         # self.calculate_ins_chk.disabled = True
         self.calculate_resins_chk.disabled = True
         self.model.submitted = True
         return
 
     def _update_inputs(self, _=None) -> None:
-        """Show either spacing or supercell controls for the selected mode."""
-        if self.model.use_ins_spacing == "Use spacing":
-            self.children = [
-                self.header,
-                self.ins_options,
-                self.points_input,
-                self.temperature_input,
-                self.dos_qspacing_input,
-                self.energy_spacing_input,
-                self.resins_qspacing_input,
-                self.resins_energy_spacing_input,
-                self.calculate_band_structure_chk,
-                # self.calculate_ins_chk,
-                self.calculate_resins_chk,
-                self.submit_btn,
-            ]
-        else:
-            self.children = [
-                self.header,
-                self.ins_options,
-                self.x_axis_input,
-                self.y_axis_input,
-                self.z_axis_input,
-                self.temperature_input,
-                self.energy_spacing_input,
-                self.calculate_band_structure_chk,
-                # self.calculate_ins_chk,
-                self.calculate_resins_chk,
-                self.submit_btn,
-            ]
+        """Lay out the INS option widgets."""
+        self.children = [
+            self.header,
+            self.points_input,
+            self.temperature_input,
+            self.dos_qspacing_input,
+            self.energy_spacing_input,
+            self.resins_qspacing_input,
+            self.resins_energy_spacing_input,
+            self.calculate_band_structure_chk,
+            # self.calculate_ins_chk,
+            self.calculate_resins_chk,
+            self.submit_btn,
+        ]
 
     def render(self):
         """Render the options widget contents if not already rendered."""
@@ -258,55 +198,3 @@ class INSOptionsWidget(ipw.VBox):
         for child in self.children:
             child.disabled = val
         return
-
-
-class INSInputWidget(ipw.VBox):
-    """Widget for the data input step."""
-
-    value = tl.Unicode("Use spacing", allow_none=True)
-
-    def __init__(self, model: WorkflowCalculationModel, **kwargs):
-        """
-        DataInputWidget constructor.
-
-        Parameters
-        ----------
-        model : WorkflowCalculationModel
-            The model controlling required workflow.
-        **kwargs :
-            Keyword arguments passed to the parent class's constructor.
-        """
-        super().__init__(**kwargs)
-        self.model = model
-        self.rendered = False
-        self.input_method = None
-        self.model.use_ins_spacing = self.value
-
-    def _on_input_method_change(self, change):
-        """Keep the widget value synchronized with the selected radio button."""
-        self.value = change["new"]
-        self.model.use_ins_spacing = self.value
-        print(f"Data input method changed to: {self.value}")
-
-    def render(self) -> None:
-        """Render the view's content."""
-        if self.rendered:
-            return
-
-        self.input_method = ipw.RadioButtons(
-            options=["Use supercell size", "Use spacing"],
-            value="Use spacing",
-            description="INS options:",
-            disabled=False,
-        )
-        self.input_method.observe(self._on_input_method_change, "value")
-
-        self.children = [
-            self.input_method,
-        ]
-        self.rendered = True
-
-    def _disable(self):
-        """Disable the input method radio buttons."""
-        if self.input_method:
-            self.input_method.disabled = True
